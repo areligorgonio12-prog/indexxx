@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Car Wash El Azul | Lavado de Autos Premium | Jalisco, México</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0b1a2e 0%, #091626 100%);
+            color: #eef5ff;
+            overflow-x: hidden;
+        }
+
+        /* --- LOADER GLOBAL (pantalla de carga inicial) --- */
+        .global-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, #02101f, #00040a);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+        .global-loader.hide-loader {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .water-loader-animation {
+            width: 130px;
+            height: 130px;
+            background: rgba(125, 249, 255, 0.2);
+            border-radius: 55% 45% 60% 40% / 45% 55% 45% 55%;
+            animation: morphWater 2.2s infinite ease-in-out, azulGlow 1.5s infinite alternate;
+            box-shadow: 0 0 25px #7DF9FF;
+            margin-bottom: 2rem;
+        }
+        @keyframes morphWater {
+            0% { border-radius: 55% 45% 60% 40% / 45% 55% 45% 55%; transform: scale(1);}
+            50% { border-radius: 40% 60% 45% 55% / 55% 40% 60% 45%; transform: scale(1.08); background: rgba(166,255,10,0.2);}
+            100% { border-radius: 55% 45% 60% 40% / 45% 55% 45% 55%; transform: scale(1);}
+        }
+        @keyframes azulGlow {
+            0% { box-shadow: 0 0 5px #7DF9FF, inset 0 0 5px #A6FF0A;}
+            100% { box-shadow: 0 0 35px #A6FF0A, inset 0 0 15px #7DF9FF;}
+        }
+        .car-loader-icon {
+            font-size: 3.5rem;
+            color: #A6FF0A;
+            filter: drop-shadow(0 0 6px #7DF9FF);
+            animation: driveHorizontal 1s infinite alternate;
+        }
+        @keyframes driveHorizontal {
+            0% { transform: translateX(-20px);}
+            100% { transform: translateX(20px);}
+        }
+        .loader-text {
+            margin-top: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7DF9FF, #A6FF0A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+        }
+
+        /* contenido principal (se oculta hasta cargar) */
+        .app-wrapper {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        /* HEADER STICKY Y NAVEGACIÓN COMO SPA */
+        header {
+            background: rgba(2, 15, 27, 0.9);
+            backdrop-filter: blur(15px);
+            padding: 0.8rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #7DF9FF;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 4px #7DF9FF);
+            border-radius: 12px;
+        }
+        .logo-text h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #7DF9FF, #A6FF0A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo-text p {
+            font-size: 0.7rem;
+            color: #bcffff;
+            font-style: italic;
+            letter-spacing: 0.3px;
+        }
+        nav ul {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        nav ul li a {
+            text-decoration: none;
+            color: #eef5ff;
+            font-weight: 600;
+            padding: 0.5rem 0;
+            transition: 0.2s;
+            position: relative;
+        }
+        nav ul li a.active, nav ul li a:hover {
+            color: #A6FF0A;
+            text-shadow: 0 0 5px #7DF9FF;
+        }
+        nav ul li a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #A6FF0A;
+            border-radius: 4px;
+        }
+
+        /* PÁGINAS (cada sección es una página individual) */
+        .page {
+            display: none;
+            animation: fadePage 0.4s ease;
+        }
+        .page.active-page {
+            display: block;
+        }
+        @keyframes fadePage {
+            from { opacity: 0; transform: translateY(12px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* estilos por página */
+        section.page {
+            padding: 3rem 6%;
+            min-height: 75vh;
+        }
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+            position: relative;
+        }
+        .hero-text h2 {
+            font-size: 3rem;
+            font-weight: 800;
+        }
+        .hero-text span {
+            color: #7DF9FF;
+            text-shadow: 0 0 8px #A6FF0A;
+        }
+        .water-tag {
+            background: rgba(125,249,255,0.15);
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            display: inline-block;
+            margin-top: 1rem;
+            border-left: 3px solid #A6FF0A;
+        }
+        .hero-image i {
+            font-size: 10rem;
+            filter: drop-shadow(0 0 15px #7DF9FF);
+            animation: floatCar 2.8s infinite alternate;
+        }
+        @keyframes floatCar {
+            0% { transform: translateY(0px);}
+            100% { transform: translateY(-18px);}
+        }
+
+        /* servicios grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .service-card {
+            background: rgba(10, 30, 48, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 2rem 1.2rem;
+            text-align: center;
+            border: 1px solid rgba(125,249,255,0.4);
+            transition: 0.25s;
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: #A6FF0A;
+            box-shadow: 0 15px 30px rgba(125,249,255,0.2);
+        }
+        .service-card i {
+            font-size: 2.8rem;
+            color: #7DF9FF;
+        }
+        .price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #A6FF0A;
+            margin: 0.8rem 0;
+        }
+        .price small {
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+
+        /* formulario cita */
+        .cita-container {
+            max-width: 700px;
+            margin: 2rem auto;
+            background: rgba(0, 20, 38, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 2rem;
+            border: 1px solid #7DF9FF;
+        }
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 1rem;
+            background: #09212e;
+            border: 1px solid #2f7b8c;
+            border-radius: 60px;
+            color: white;
+            font-size: 1rem;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #A6FF0A;
+            box-shadow: 0 0 8px #7DF9FF;
+        }
+        button {
+            background: linear-gradient(95deg, #7DF9FF, #37c3c3);
+            border: none;
+            padding: 1rem;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #02121f;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(95deg, #A6FF0A, #7DF9FF);
+            transform: scale(1.01);
+        }
+        .mensaje-cita {
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: 600;
+            color: #A6FF0A;
+        }
+        footer {
+            text-align: center;
+            padding: 1.6rem;
+            background: #030f19c9;
+            border-top: 1px solid #7DF9FF;
+            margin-top: 2rem;
+        }
+        .water-drops-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .drop {
+            position: absolute;
+            background: rgba(125, 249, 255, 0.3);
+            width: 3px;
+            height: 18px;
+            border-radius: 50%;
+            animation: fallingWater 5s linear infinite;
+            filter: blur(1px);
+        }
+        @keyframes fallingWater {
+            0% { transform: translateY(-10vh) scale(1); opacity: 0.6;}
+            100% { transform: translateY(120vh) scale(0.3); opacity: 0;}
+        }
+        @media (max-width: 700px) {
+            .hero-text h2 { font-size: 2rem; }
+            .hero-image i { font-size: 6rem; }
+            nav ul { gap: 1rem; }
+            .logo-img { width: 38px; height: 38px; }
+        }
+        .trust-badge {
+            background: rgba(166,255,10,0.1);
+            border-radius: 50px;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            border: 1px dashed #A6FF0A;
+        }
+        .mex-flag {
+            display: inline-block;
+            background: rgba(0,0,0,0.4);
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOADER PRINCIPAL (BIENVENIDA CON EFECTO DE CARGA) -->
+<div class="global-loader" id="globalLoader">
+    <div class="water-loader-animation"></div>
+    <div class="car-loader-icon"><i class="fas fa-car-side"></i></div>
+    <div class="loader-text">💧 EL AZUL 💧</div>
+    <div style="margin-top: 15px; font-size:0.9rem; color:#7DF9FF;">cuidamos tu auto, como si fuera nuestro • Jalisco, México</div>
+</div>
+
+<!-- WRAPPER PRINCIPAL -->
+<div class="app-wrapper" id="appWrapper">
+    <header>
+        <div class="logo">
+            <!-- Espacio para el logo real. Por ahora se muestra un ícono mientras proporcionas la URL directa -->
+            <img src="https://placehold.co/400x400/0a2a3a/7DF9FF?text=🚗+AZUL" alt="Logo Car Wash El Azul" class="logo-img" id="logoImage" style="background: #0a2a3a; border-radius: 50%; padding: 5px;">
+            <div class="logo-text">
+                <h1>🚗💧 CAR WASH EL AZUL</h1>
+                <p>cuidamos tu auto, como si fuera nuestro 🇲🇽</p>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" data-page="index" class="nav-link active">Inicio</a></li>
+                <li><a href="#" data-page="servicios" class="nav-link">Servicios</a></li>
+                <li><a href="#" data-page="citas" class="nav-link">Agendar Cita</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- PÁGINA INDEX (BIENVENIDA) -->
+    <div id="page-index" class="page active-page">
+        <section class="hero">
+            <div class="hero-text">
+                <h2>Bienvenido a <span>Car Wash El Azul</span><br>El lavado que hidrata y protege</h2>
+                <p style="margin: 1.2rem 0; font-size: 1.1rem; max-width: 550px;">💙 Efecto agua pura + tecnología neón. <br> <strong class="trust-badge"><i class="fas fa-heart"></i> cuidamos tu auto, como si fuera nuestro</strong></p>
+                <div class="water-tag">
+                    <i class="fas fa-tint"></i>  Hidro-lavado · Brillo garantizado · <i class="fas fa-feather-alt"></i> Secado ultrarrápido
+                </div>
+                <div style="margin-top: 2rem;">
+                    <button id="btnIrServicios" style="width: auto; padding: 12px 32px; background: #A6FF0A; color:#02121f;">✨ Ver servicios y precios ✨</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <i class="fas fa-car-wash"></i>
+                <div style="margin-top: 12px; text-align:center;"><i class="fas fa-water"></i> <i class="fas fa-spray-can-sparkles"></i></div>
+            </div>
+        </section>
+        <div style="text-align: center; margin: 2rem 0 1rem;">
+            <i class="fas fa-hand-sparkles"></i>  Más de 1500 autos confían en nosotros  <i class="fas fa-star" style="color:#A6FF0A;"></i>  |  <i class="fas fa-shield-alt"></i> Trato familiar y dedicación absoluta
+        </div>
+    </div>
+
+    <!-- PÁGINA SERVICIOS (con precios MXN) -->
+    <div id="page-servicios" class="page">
+        <h2 style="font-size: 2.5rem; text-align:center; margin-bottom: 1rem;"><span style="border-bottom: 3px solid #A6FF0A;">🧽 Nuestros Servicios 🚿</span> <span class="mex-flag">🇲🇽 MXN</span></h2>
+        <p style="text-align:center; margin-bottom: 1.5rem;">Espuma activa, cera hidrofóbica y atención premium · ¡Precios en moneda nacional!</p>
+        <div class="services-grid">
+            <div class="service-card">
+                <i class="fas fa-soap"></i>
+                <h3>Lavado Express</h3>
+                <p>Exterior con espuma de alta presión + enjuague y secado rápido.</p>
+                <div class="price">$149 MXN</div>
+                <i class="fas fa-clock"></i> 25 min · <i class="fas fa-tint"></i> Espuma activa
+            </div>
+            <div class="service-card">
+                <i class="fas fa-broom"></i>
+                <h3>Lavado Completo</h3>
+                <p>Exterior + Interior (aspirado, tablero, vidrios) + aroma premium.</p>
+                <div class="price">$249 MXN</div>
+                <i class="fas fa-tachometer-alt"></i> 45 min · <i class="fas fa-smile"></i> Incluye aroma
+            </div>
+            <div class="service-card">
+                <i class="fas fa-spray-can-sparkles"></i>
+                <h3>Detailing Premium</h3>
+                <p>Pulido de pintura, sellador cerámico ligero y encerado profundo.</p>
+                <div class="price">$499 MXN</div>
+                <i class="fas fa-gem"></i> 90 min · Brillo espejo
+            </div>
+            <div class="service-card">
+                <i class="fas fa-water"></i>
+                <h3>Paquete El Azul</h3>
+                <p>Lavado completo + tratamiento hidrofóbico + brillo espejo prolongado.</p>
+                <div class="price">$379 MXN</div>
+                <i class="fas fa-droplet"></i> 60 min · Protección hidroactiva
+            </div>
+        </div>
+        <div style="background: rgba(0,0,0,0.3); border-radius: 40px; padding: 1rem; text-align:center; margin-top: 1rem;">
+            <i class="fas fa-recycle"></i> Productos biodegradables | Agua recuperada | <i class="fas fa-leaf"></i> Eco-friendly | <strong>Precios en pesos mexicanos (MXN) IVA incluido</strong> | <i class="fas fa-heart" style="color:#A6FF0A;"></i> Cuidamos cada detalle
+        </div>
+    </div>
+
+    <!-- PÁGINA AGENDAR CITA -->
+    <div id="page-citas" class="page">
+        <h2 style="font-size: 2.3rem; text-align:center;"><i class="fas fa-calendar-alt"></i>  Reserva tu turno</h2>
+        <p style="text-align:center;">¡Deja tu auto en manos del agua más brillante! Precios en MXN 🇲🇽 · Trato personalizado</p>
+        <div class="cita-container">
+            <form id="formCitaElAzul">
+                <div class="form-group">
+                    <input type="text" id="nombreCita" placeholder="Nombre completo *" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="telefonoCita" placeholder="Teléfono / WhatsApp *" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="emailCita" placeholder="Correo electrónico">
+                </div>
+                <div class="form-group">
+                    <select id="servicioCita" required>
+                        <option value="" disabled selected>-- Selecciona un servicio (precios MXN) --</option>
+                        <option value="Lavado Express - $149 MXN">💧 Lavado Express ($149 MXN)</option>
+                        <option value="Lavado Completo - $249 MXN">🧼 Lavado Completo ($249 MXN)</option>
+                        <option value="Detailing Premium - $499 MXN">✨ Detailing Premium ($499 MXN)</option>
+                        <option value="Paquete El Azul - $379 MXN">💎 Paquete El Azul ($379 MXN)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="date" id="fechaCita" required>
+                </div>
+                <div class="form-group">
+                    <select id="horaCita" required>
+                        <option value="">Hora preferente</option>
+                        <option>09:00 AM</option><option>10:30 AM</option><option>12:00 PM</option>
+                        <option>02:00 PM</option><option>03:30 PM</option><option>05:00 PM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <textarea rows="2" placeholder="Comentarios: modelo, requerimientos especiales..." id="comentariosCita"></textarea>
+                </div>
+                <button type="submit"><i class="fas fa-water"></i>  Agendar cita · cuidado como propio</button>
+                <div id="respuestaCita" class="mensaje-cita"></div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p><i class="fas fa-map-pin"></i> Av. Veintitrés de Junio, Jalisco, México | 📞 +52 55 1234 5678 | 💧 Lunes a Domingo 09:00 - 6:00 PM</p>
+        <div><i class="fas fa-tint" style="color:#7DF9FF;"></i> <i class="fas fa-car" style="color:#A6FF0A;"></i>  El Azul: lavado que enamora, hidratación que dura. <strong>“cuidamos tu auto, como si fuera nuestro”</strong></div>
+        <div class="trust-badge" style="margin-top: 12px; background: transparent;"><i class="fas fa-hand-holding-heart"></i> Confianza y calidad mexicana · Jalisco</div>
+    </footer>
+</div>
+
+<!-- Fondo de gotitas animadas -->
+<div class="water-drops-bg" id="waterBg"></div>
+
+<script>
+    // ------------------------------------------------------------------
+    // 1. LOADER DE BIENVENIDA
+    // ------------------------------------------------------------------
+    const loader = document.getElementById('globalLoader');
+    const appWrapper = document.getElementById('appWrapper');
+    
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            if(loader) {
+                loader.classList.add('hide-loader');
+                appWrapper.style.opacity = '1';
+                setTimeout(() => {
+                    if(loader) loader.style.display = 'none';
+                }, 1000);
+            }
+        }, 2100);
+    });
+
+    // ------------------------------------------------------------------
+    // 2. SISTEMA DE PÁGINAS (SPA)
+    // ------------------------------------------------------------------
+    const pages = {
+        index: document.getElementById('page-index'),
+        servicios: document.getElementById('page-servicios'),
+        citas: document.getElementById('page-citas')
+    };
+    
+    const navLinksArray = document.querySelectorAll('.nav-link');
+    
+    function activatePage(pageId) {
+        Object.values(pages).forEach(page => {
+            if(page) page.classList.remove('active-page');
+        });
+        if(pages[pageId]) pages[pageId].classList.add('active-page');
+        navLinksArray.forEach(link => {
+            const linkPage = link.getAttribute('data-page');
+            link.classList.remove('active');
+            if(linkPage === pageId) link.classList.add('active');
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    navLinksArray.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const pageId = link.getAttribute('data-page');
+            if(pageId && pages[pageId]) {
+                activatePage(pageId);
+            }
+        });
+    });
+    
+    const btnIrServicios = document.getElementById('btnIrServicios');
+    if(btnIrServicios) {
+        btnIrServicios.addEventListener('click', () => {
+            activatePage('servicios');
+        });
+    }
+    
+    activatePage('index');
+    
+    // ------------------------------------------------------------------
+    // 3. FORMULARIO DE CITA
+    // ------------------------------------------------------------------
+    const formCita = document.getElementById('formCitaElAzul');
+    const respuestaDiv = document.getElementById('respuestaCita');
+    
+    formCita.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nombre = document.getElementById('nombreCita').value.trim();
+        const telefono = document.getElementById('telefonoCita').value.trim();
+        const servicio = document.getElementById('servicioCita').value;
+        const fecha = document.getElementById('fechaCita').value;
+        const hora = document.getElementById('horaCita').value;
+        
+        if(!nombre || !telefono || !servicio || !fecha || !hora) {
+            respuestaDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Por favor completa los campos obligatorios.';
+            respuestaDiv.style.color = "#FFB347";
+            setTimeout(() => { respuestaDiv.innerHTML = ''; }, 3000);
+            return;
+        }
+        
+        respuestaDiv.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Enviando solicitud al mar azul (Jalisco, México)...';
+        setTimeout(() => {
+            respuestaDiv.innerHTML = '<i class="fas fa-check-circle"></i> ✅ ¡Cita agendada con éxito! Te esperamos en Av. Veintitrés de Junio, Jalisco. Te contactaremos para confirmar. ¡Recuerda que cuidamos tu auto como si fuera nuestro! 🌊🚗';
+            respuestaDiv.style.color = "#A6FF0A";
+            formCita.reset();
+            const btnEnviar = formCita.querySelector('button');
+            btnEnviar.style.transform = 'scale(0.98)';
+            setTimeout(() => { btnEnviar.style.transform = ''; }, 200);
+            setTimeout(() => {
+                if(respuestaDiv) respuestaDiv.innerHTML = '';
+            }, 5500);
+        }, 1000);
+    });
+    
+    // ------------------------------------------------------------------
+    // 4. EFECTO DE GOTAS DE AGUA
+    // ------------------------------------------------------------------
+    function generarGotasLluvia() {
+        const contenedor = document.getElementById('waterBg');
+        if(!contenedor) return;
+        const cantidad = 85;
+        for(let i = 0; i < cantidad; i++) {
+            const gota = document.createElement('div');
+            gota.classList.add('drop');
+            const ancho = Math.random() * 5 + 2;
+            const alto = Math.random() * 24 + 8;
+            gota.style.width = ancho + 'px';
+            gota.style.height = alto + 'px';
+            gota.style.left = Math.random() * 100 + '%';
+            gota.style.animationDelay = Math.random() * 12 + 's';
+            gota.style.animationDuration = Math.random() * 4 + 2.5 + 's';
+            gota.style.background = `rgba(125, 249, 255, ${Math.random() * 0.45 + 0.2})`;
+            contenedor.appendChild(gota);
+        }
+    }
+    generarGotasLluvia();
+    
+    // ------------------------------------------------------------------
+    // 5. EFECTO HOVER Y MOVIMIENTO CON EL MOUSE
+    // ------------------------------------------------------------------
+    document.body.addEventListener('mousemove', (e) => {
+        const heroIcon = document.querySelector('.hero-image i');
+        if(heroIcon) {
+            const x = (e.clientX / window.innerWidth) * 20 - 10;
+            const y = (e.clientY / window.innerHeight) * 20 - 10;
+            heroIcon.style.filter = `drop-shadow(${x*0.6}px ${y*0.6}px 12px #7DF9FF)`;
+        }
+    });
+    
+    // Efecto de chapoteo en botones de cita
+    const cualquierBotonCita = document.querySelectorAll('a[data-page="citas"]');
+    if(cualquierBotonCita.length) {
+        cualquierBotonCita.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const splash = document.createElement('div');
+                splash.style.position = 'fixed';
+                splash.style.width = '50px';
+                splash.style.height = '50px';
+                splash.style.borderRadius = '50%';
+                splash.style.background = 'radial-gradient(circle, #7DF9FF, #A6FF0A)';
+                splash.style.opacity = '0.5';
+                splash.style.pointerEvents = 'none';
+                splash.style.top = e.clientY + 'px';
+                splash.style.left = e.clientX + 'px';
+                splash.style.transform = 'translate(-50%, -50%) scale(0)';
+                splash.style.transition = 'transform 0.45s ease-out, opacity 0.5s';
+                document.body.appendChild(splash);
+                setTimeout(() => { splash.style.transform = 'translate(-50%, -50%) scale(2.5)'; splash.style.opacity = '0'; }, 10);
+                setTimeout(() => splash.remove(), 500);
+            });
+        });
+    }
+    
+    // Opción para reemplazar el logo si se proporciona una URL directa más adelante (por si se pega)
+    console.log("Car Wash El Azul - Dirección: Av. Veintitrés de Junio, Jalisco - Horario 9am a 6pm - Lema: cuidamos tu auto como propio");
+</script>
+</body>
+</html>
